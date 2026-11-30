@@ -22,6 +22,20 @@ public class PurifierPickup : MonoBehaviour
     // References the purifier currently available for collection.
     public static PurifierPickup nearbyPurifier;
 
+    // Checks whether this object can be collected.
+    public bool CanBeCollected
+    {
+        get
+        {
+            Debug.Log(
+                "Purifier status | Collected: " + collected +
+                " | Player in range: " + playerInRange
+            );
+
+            return !collected && playerInRange;
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         // Register the player when entering the collection range.
@@ -95,6 +109,56 @@ public class PurifierPickup : MonoBehaviour
         }
 
         Debug.Log("PURIFIER COLLECTED");
+
+        gameObject.SetActive(false);
+    }
+
+    // Activates the purifier through direct object selection.
+    public void CollectBySelection()
+    {
+        if (collected)
+            return;
+
+        collected = true;
+
+        PurificationTrigger.purifierCollected = true;
+
+        TrashPickup[] pickups =
+            FindObjectsByType<TrashPickup>(
+                FindObjectsSortMode.None
+            );
+
+        foreach (TrashPickup pickup in pickups)
+        {
+            pickup.RefreshCounter();
+        }
+
+        if (subtitleController != null)
+        {
+            subtitleController.ShowSubtitle(purificationMessage);
+        }
+
+        if (pollutedEnvironment != null)
+        {
+            pollutedEnvironment.SetActive(false);
+        }
+
+        if (restoredEnvironment != null)
+        {
+            restoredEnvironment.SetActive(true);
+        }
+
+        if (restoredEnvironmentAudio != null)
+        {
+            restoredEnvironmentAudio.Play();
+        }
+
+        if (purifieractivation != null)
+        {
+            purifieractivation.Play();
+        }
+
+        Debug.Log("PURIFIER COLLECTED BY SELECTION");
 
         gameObject.SetActive(false);
     }

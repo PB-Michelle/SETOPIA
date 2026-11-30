@@ -6,6 +6,7 @@ public class GestureController : MonoBehaviour
     [Header("Controller References")]
     [SerializeField] private PlayerController player;
     [SerializeField] private SubtitleController subtitleController;
+    [SerializeField] private Camera mainCamera;
 
     [Header("Gesture Settings")]
     [SerializeField] private float swipeThreshold = 100f;
@@ -13,16 +14,20 @@ public class GestureController : MonoBehaviour
 
     private Vector2 startTouchPosition;
 
+    private void Awake()
+    {
+        if (mainCamera == null)
+        {
+            mainCamera = Camera.main;
+        }
+    }
+
     private void Update()
     {
 #if UNITY_EDITOR
-
         HandleMouseInput();
-
 #else
-
         HandleTouchInput();
-
 #endif
     }
 
@@ -59,8 +64,12 @@ public class GestureController : MonoBehaviour
         }
     }
 
+    // Identifies and executes the detected gesture.
     private void ProcessGesture(Vector2 endPosition)
     {
+        if (player == null)
+            return;
+
         float deltaX = endPosition.x - startTouchPosition.x;
         float deltaY = endPosition.y - startTouchPosition.y;
 
@@ -88,42 +97,138 @@ public class GestureController : MonoBehaviour
         {
             if (deltaY > 0f)
             {
-                Debug.Log("SWIPE UP -> JUMP");
-                player.Jump();
-
-                if (subtitleController != null)
+                // Stand up if crouching; otherwise, perform a jump.
+                if (player.IsCrouching())
                 {
-                    subtitleController.ShowSubtitle("[Jump]");
+                    Debug.Log("SWIPE UP -> STAND UP");
+                    player.StandUpFromGesture();
+
+                    if (subtitleController != null)
+                    {
+                        subtitleController.ShowSubtitle("[Standing up]");
+                    }
+                }
+                else
+                {
+                    Debug.Log("SWIPE UP -> JUMP");
+                    player.Jump();
+
+                    if (subtitleController != null)
+                    {
+                        subtitleController.ShowSubtitle("[Jump]");
+                    }
                 }
             }
             else
             {
+                // Activate crouching through a downward swipe.
                 Debug.Log("SWIPE DOWN -> CROUCH");
-                player.Crouch();
+                player.CrouchFromGesture();
 
                 if (subtitleController != null)
                 {
-                    subtitleController.ShowSubtitle("[The mushrom crouches down]");
+                    subtitleController.ShowSubtitle(
+                        "[The mushroom crouches down]"
+                    );
                 }
             }
 
             return;
         }
 
-        // Detect taps and stop player movement.
+        // Detect taps and attempt to collect the selected object.
         if (Mathf.Abs(deltaX) < tapThreshold &&
             Mathf.Abs(deltaY) < tapThreshold)
         {
-            Debug.Log("TAP -> STOP");
-            player.StopMovement();
+            Debug.Log("TAP -> SELECT OBJECT");
 
-            /*
-             FUTURE PICKUP IMPLEMENTATION
-
-             player.Pickup();
-
-             subtitleController.ShowSubtitle("Collected waste");
-            */
+            if (!TrySelectCollectible(endPosition))
+            {
+                player.StopMovement();
+            }
         }
+    }
+
+    // Detects and collects objects through direct selection.
+    private bool TrySelectCollectible(Vector2 screenPosition)
+    {
+        if (mainCamera == null)
+        {
+            Debug.LogError("Selection failed: Main Camera is not assigned.");
+            return false;
+        }
+
+        // Convert the screen position into a camera ray.
+        Ray ray = mainCamera.ScreenPointToRay(screenPosition);
+
+        // Detect all 2D colliders intersected by the ray.
+        RaycastHit2D[] hits = Physics2D.GetRayIntersectionAll(
+            ray,
+            Mathf.Infinity
+        );
+
+        Debug.Log("Selection ray detected " + hits.Length + " collider(s).");
+
+        if (hits.Length == 0)
+        {
+            Debug.LogWarning("No Collider2D detected at the selected position.");
+            return false;
+        }
+
+        foreach (RaycastHit2D hit in hits)
+        {
+            Collider2D hitCollider = hit.collider;
+
+            if (hitCollider == null)
+                continue;
+
+            Debug.Log("Collider detected: " + hitCollider.name);
+
+            // Search for the trash component in the collider hierarchy.
+            TrashPickup trash =
+                hitCollider.GetComponent<TrashPickup>();
+
+            if (trash == null)
+                trash = hitCollider.GetComponentInParent<TrashPickup>();
+
+            if (trash == null)
+                trash = hitCollider.GetComponentInChildren<TrashPickup>();
+
+            if (trash != null)
+            {
+                Debug.Log("TrashPickup component found.");
+                Debug.Log("TRASH SELECTED -> COLLECT");
+
+                trash.CollectBySelection();
+                player.PlayPickupFeedback();
+
+                return true;
+            }
+
+            // Search for the purifier component in the collider hierarchy.
+            PurifierPickup purifier =
+                hitCollider.GetComponent<PurifierPickup>();
+
+            if (purifier == null)
+                purifier = hitCollider.GetComponentInParent<PurifierPickup>();
+
+            if (purifier == null)
+                purifier = hitCollider.GetComponentInChildren<PurifierPickup>();
+
+            if (purifier != null)
+            {
+                Debug.Log("PurifierPickup component found.");
+                Debug.Log("PURIFIER SELECTED -> COLLECT");
+
+                purifier.CollectBySelection();
+                player.PlayPickupFeedback();
+
+                return true;
+            }
+
+            Debug.Log("No pickup component found on: " + hitCollider.name);
+        }
+
+        return false;
     }
 }

@@ -30,12 +30,14 @@ public class AccessibilityManager : MonoBehaviour
     [Header("Player Controller")]
     [SerializeField] private PlayerController playerController;
 
-
-    // Configuration values
+    // Configuration values.
     private static readonly int[] TextSizes = { 14, 18, 22 };
 
     private static readonly float[] PlayerSpeeds = { 4f, 5f, 6f };
 
+    // Sample message used to preview subtitle sizes.
+    private const string TextSizePreviewMessage =
+        "This is a preview of your selected subtitle size.";
 
     private void Start()
     {
@@ -47,7 +49,7 @@ public class AccessibilityManager : MonoBehaviour
 
         if (settings != null)
         {
-            // Recover the current session configuration
+            // Recover the current session configuration.
             contrastIndex = settings.HudContrastIndex;
             textSizeIndex = settings.SubtitleTextSizeIndex;
             speedIndex = settings.PlayerSpeedIndex;
@@ -59,12 +61,11 @@ public class AccessibilityManager : MonoBehaviour
             );
         }
 
-        // Apply settings without modifying the stored preferences
+        // Apply settings without modifying stored preferences.
         ApplyContrast(contrastIndex);
         ApplyTextSize(textSizeIndex);
         ApplySpeed(speedIndex);
     }
-
 
     // CONTRAST
 
@@ -73,18 +74,15 @@ public class AccessibilityManager : MonoBehaviour
         ChangeContrast(0);
     }
 
-
     public void SetHighContrast()
     {
         ChangeContrast(1);
     }
 
-
     public void SetVeryHighContrast()
     {
         ChangeContrast(2);
     }
-
 
     private void ChangeContrast(int index)
     {
@@ -92,7 +90,6 @@ public class AccessibilityManager : MonoBehaviour
 
         SettingsManager.Instance?.SetHudContrastIndex(index);
     }
-
 
     private void ApplyContrast(int index)
     {
@@ -107,7 +104,6 @@ public class AccessibilityManager : MonoBehaviour
         SetObjectActive(contrastVeryHighGreen, index == 2);
     }
 
-
     // TEXT SIZE
 
     public void SelectSmallText()
@@ -115,26 +111,28 @@ public class AccessibilityManager : MonoBehaviour
         ChangeTextSize(0);
     }
 
-
     public void SelectMediumText()
     {
         ChangeTextSize(1);
     }
-
 
     public void SelectLargeText()
     {
         ChangeTextSize(2);
     }
 
-
     private void ChangeTextSize(int index)
     {
         ApplyTextSize(index);
 
         SettingsManager.Instance?.SetSubtitleTextSizeIndex(index);
-    }
 
+        // Display a preview using the selected font size.
+        if (subtitleController != null)
+        {
+            subtitleController.ShowSubtitle(TextSizePreviewMessage);
+        }
+    }
 
     private void ApplyTextSize(int index)
     {
@@ -150,7 +148,6 @@ public class AccessibilityManager : MonoBehaviour
         }
     }
 
-
     // MINI-GAME SPEED
 
     public void SelectSlowSpeed()
@@ -158,18 +155,15 @@ public class AccessibilityManager : MonoBehaviour
         ChangeSpeed(0);
     }
 
-
     public void SelectMediumSpeed()
     {
         ChangeSpeed(1);
     }
 
-
     public void SelectFastSpeed()
     {
         ChangeSpeed(2);
     }
-
 
     private void ChangeSpeed(int index)
     {
@@ -177,7 +171,6 @@ public class AccessibilityManager : MonoBehaviour
 
         SettingsManager.Instance?.SetPlayerSpeedIndex(index);
     }
-
 
     private void ApplySpeed(int index)
     {
@@ -192,7 +185,6 @@ public class AccessibilityManager : MonoBehaviour
             playerController.SetMoveSpeed(PlayerSpeeds[index]);
         }
     }
-
 
     // GENERAL UTILITY
 

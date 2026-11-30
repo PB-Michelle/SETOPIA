@@ -29,6 +29,20 @@ public class TrashPickup : MonoBehaviour
     // References the trash object currently available for collection.
     public static TrashPickup nearbyTrash;
 
+    // Checks whether this object can be collected.
+    public bool CanBeCollected
+    {
+        get
+        {
+            Debug.Log(
+                "Trash status | Collected: " + collected +
+                " | Player in range: " + playerInRange
+            );
+
+            return !collected && playerInRange;
+        }
+    }
+
     // Reset static counters when the game session starts.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetCounter()
@@ -138,6 +152,37 @@ public class TrashPickup : MonoBehaviour
             "Remaining waste: " +
             (totalTrash - trashCount)
         );
+
+        gameObject.SetActive(false);
+    }
+
+    // Collects trash through direct object selection.
+    public void CollectBySelection()
+    {
+        if (collected)
+            return;
+
+        collected = true;
+
+        trashCount++;
+
+        if (pickupSound != null)
+        {
+            AudioSource.PlayClipAtPoint(
+                pickupSound,
+                transform.position,
+                soundVolume
+            );
+        }
+
+        if (subtitleController != null)
+        {
+            subtitleController.ShowSubtitle(pickupMessage);
+        }
+
+        UpdateCounter();
+
+        Debug.Log("WASTE COLLECTED BY SELECTION");
 
         gameObject.SetActive(false);
     }

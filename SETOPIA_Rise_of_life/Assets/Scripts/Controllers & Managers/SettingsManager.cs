@@ -37,6 +37,9 @@ public class SettingsManager : MonoBehaviour
     // Audio Mixer reference registered by AudioSettingsController
     private AudioMixer registeredAudioMixer;
 
+    // Subtitle controller used to display save confirmation.
+    [SerializeField] private SubtitleController subtitleController;
+
     // Public read-only access
     public float MusicVolume => musicVolume;
     public float SFXVolume => sfxVolume;
@@ -197,12 +200,17 @@ public class SettingsManager : MonoBehaviour
         PlayerPrefs.SetInt(TEXT_SIZE_PREF, subtitleTextSizeIndex);
         PlayerPrefs.SetInt(SPEED_PREF, playerSpeedIndex);
 
-        // Write all modified preferences to storage
+        // Write all modified preferences to storage.
         PlayerPrefs.Save();
 
         Debug.Log("SettingsManager: All settings saved successfully.");
-    }
 
+        // Display a confirmation message.
+        if (subtitleController != null)
+        {
+            subtitleController.ShowSubtitle("Settings saved successfully!");
+        }
+    }
 
     private void OnDestroy()
     {
