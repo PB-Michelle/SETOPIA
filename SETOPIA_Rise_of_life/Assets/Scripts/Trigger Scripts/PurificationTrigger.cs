@@ -21,8 +21,14 @@ public class PurificationTrigger : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetPurifier()
     {
-        // Reset the purifier state when a new session starts.
+        ResetForNewGame();
+    }
+
+    public static void ResetForNewGame()
+    {
         purifierCollected = false;
+
+        Debug.Log("PURIFIER STATE RESET FOR NEW GAME");
     }
 
     private void OnTriggerEnter2D(Collider2D other)

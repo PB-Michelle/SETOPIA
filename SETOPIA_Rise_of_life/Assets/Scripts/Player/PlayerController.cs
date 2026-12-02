@@ -34,6 +34,7 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D rb;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private RigidbodyConstraints2D originalConstraints;
 
     private int jumpCount = 0;
     private bool isGrounded;
@@ -72,6 +73,11 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            originalConstraints = rb.constraints;
+        }
+
         audioSource = GetComponent<AudioSource>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -87,6 +93,20 @@ public class PlayerController : MonoBehaviour
             standingColliderSize = playerCollider.size;
             standingColliderOffset = playerCollider.offset;
         }
+
+        // Initialize all player inputs in a neutral state.
+        moveInput = 0f;
+
+        usingHUD = false;
+        crouchControlledByHUD = false;
+        crouchControlledByGesture = false;
+        isCrouching = false;
+
+        // Reset player physics.
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
     }
 
     private void Update()
@@ -94,6 +114,21 @@ public class PlayerController : MonoBehaviour
         if (!PauseMenuController.GameStarted)
             return;
 
+        // Block player input when the game is not in the Playing state.
+        if (GameManager.Instance != null &&
+            !GameManager.Instance.CanControlPlayer)
+        {
+            moveInput = 0f;
+
+            if (animator != null)
+            {
+                animator.SetFloat("Speed", 0f);
+            }
+
+            return;
+        }
+
+        // Check if the player is grounded.
         isGrounded = Physics2D.OverlapCircle(
             groundCheck.position,
             groundCheckRadius,
@@ -145,10 +180,17 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+
     private void FixedUpdate()
     {
         if (rb == null)
             return;
+
+        if (GameManager.Instance != null && !GameManager.Instance.CanControlPlayer)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
 
         // Apply reduced movement speed while crouching.
         float currentSpeed = isCrouching ? crouchSpeed : moveSpeed;
@@ -167,12 +209,16 @@ public class PlayerController : MonoBehaviour
     // HUD movement controls.
     public void MoveRight()
     {
+        Debug.Log("MoveRight() was called.");
+
         usingHUD = true;
         moveInput = 1f;
     }
 
     public void MoveLeft()
     {
+        Debug.Log("MoveLeft() was called.");
+
         usingHUD = true;
         moveInput = -1f;
     }
@@ -318,6 +364,67 @@ public class PlayerController : MonoBehaviour
         if (pickupClip != null && audioSource != null)
         {
             audioSource.PlayOneShot(pickupClip);
+        }
+    }
+
+    // Stops the player completely.
+    public void FreezePlayer()
+    {
+        moveInput = 0f;
+        isCrouching = false;
+        crouchControlledByHUD = false;
+        crouchControlledByGesture = false;
+        usingHUD = false;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.constraints = RigidbodyConstraints2D.FreezeAll;
+        }
+
+        ApplyCrouchCollider(false);
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", 0f);
+            animator.SetBool("IsCrouching", false);
+        }
+    }
+
+    // Restores the player's original physics.
+    public void RestorePlayerPhysics()
+    {
+        if (rb != null)
+        {
+            rb.constraints = originalConstraints;
+            rb.linearVelocity = Vector2.zero;
+        }
+    }
+
+    public void ResetMovementInput()
+    {
+        moveInput = 0f;
+        usingHUD = false;
+
+        crouchControlledByHUD = false;
+        crouchControlledByGesture = false;
+
+        isCrouching = false;
+
+        if (rb != null)
+        {
+            rb.linearVelocity = new Vector2(
+                0f,
+                rb.linearVelocity.y
+            );
+        }
+
+        ApplyCrouchCollider(false);
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", 0f);
+            animator.SetBool("IsCrouching", false);
         }
     }
 }

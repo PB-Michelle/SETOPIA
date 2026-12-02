@@ -7,6 +7,9 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float maxHealth = 100f;
     [SerializeField] private float damageAnimCooldown = 0.6f;
 
+    [Header("Defeat Audio")]
+    [SerializeField] private AudioSource defeatAudioSource;
+
     [Header("Normal Contrast")]
     [SerializeField] private GameObject live100Normal;
     [SerializeField] private GameObject live60Normal;
@@ -29,11 +32,13 @@ public class PlayerHealth : MonoBehaviour
     private float currentHealth;
     private bool isDead = false;
     private float lastDamageAnimTime = -10f;
+    private PlayerController playerController;
 
     private void Start()
     {
         // Get the Animator component attached to the Player object.
         animator = GetComponent<Animator>();
+        playerController = GetComponent<PlayerController>();
 
         // Initialize the player's health.
         currentHealth = maxHealth;
@@ -119,6 +124,9 @@ public class PlayerHealth : MonoBehaviour
 
     private void Die()
     {
+        if (isDead)
+            return;
+
         isDead = true;
 
         if (animator != null)
@@ -126,6 +134,27 @@ public class PlayerHealth : MonoBehaviour
             animator.ResetTrigger("Damage");
         }
 
-        Debug.Log("Player has died.");
+        // Stop all player movement and physics.
+        if (playerController != null)
+        {
+            playerController.FreezePlayer();
+        }
+
+        if (defeatAudioSource != null)
+        {
+            defeatAudioSource.Play();
+        }
+
+        // Notify the central game manager.
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.CompleteDefeat();
+        }
+        else
+        {
+            Debug.LogError("PlayerHealth: GameManager not found!");
+        }
+
+        Debug.Log("DEFEAT: Player has lost all health.");
     }
 }

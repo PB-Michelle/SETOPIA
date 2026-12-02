@@ -22,6 +22,11 @@ public class PurifierPickup : MonoBehaviour
     // References the purifier currently available for collection.
     public static PurifierPickup nearbyPurifier;
 
+    public static void ResetForNewGame()
+    {
+        nearbyPurifier = null;
+    }
+
     // Checks whether this object can be collected.
     public bool CanBeCollected
     {
