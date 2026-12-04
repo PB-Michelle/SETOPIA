@@ -39,6 +39,14 @@ public class PauseMenuController : MonoBehaviour
     private static bool restartIntoGameplay = false;
     private bool isRestarting = false;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStaticState()
+    {
+        GameStarted = false;
+        startNewGameAfterVictory = false;
+        restartIntoGameplay = false;
+    }
+
 
     private void Start()
     {
@@ -394,6 +402,7 @@ public class PauseMenuController : MonoBehaviour
         PurifierPickup.ResetForNewGame();
 
         // Tell the next scene initialization to start gameplay.
+        startNewGameAfterVictory = false;
         restartIntoGameplay = true;
 
         GameStarted = true;
@@ -413,7 +422,6 @@ public class PauseMenuController : MonoBehaviour
 
         // Return to the initial menu state.
         GameStarted = false;
-        Time.timeScale = 0f;
         Time.timeScale = 0f;
 
         if (GameManager.Instance != null)

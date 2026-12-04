@@ -58,8 +58,7 @@ public class TrashPickup : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetCounter()
     {
-        trashCount = 0;
-        totalTrash = 0;
+        ResetForNewGame();
     }
 
     private void Start()

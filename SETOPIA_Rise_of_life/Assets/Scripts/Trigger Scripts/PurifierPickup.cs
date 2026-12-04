@@ -22,6 +22,7 @@ public class PurifierPickup : MonoBehaviour
     // References the purifier currently available for collection.
     public static PurifierPickup nearbyPurifier;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ResetForNewGame()
     {
         nearbyPurifier = null;
@@ -110,6 +111,10 @@ public class PurifierPickup : MonoBehaviour
         if (restoredEnvironmentAudio != null)
         {
             restoredEnvironmentAudio.Play();
+        }
+
+        if (purifieractivation != null)
+        {
             purifieractivation.Play();
         }
 

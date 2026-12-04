@@ -896,11 +896,23 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: m_Size.x
-      value: 11
+      value: 0.005
+      objectReference: {fileID: 0}
+    - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
+      propertyPath: m_Size.y
+      value: 0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
+      propertyPath: m_Offset.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.00225
       objectReference: {fileID: 0}
     - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: m_AutoTiling
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6951717278361265577, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: autoRandomSeed
@@ -15533,18 +15545,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1549797483}
-        m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
-        m_MethodName: Crouch
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 1620228794}
         m_TargetAssemblyTypeName: SubtitleController, Assembly-CSharp
         m_MethodName: ShowSubtitle
@@ -15638,6 +15638,22 @@ MonoBehaviour:
             m_BoolArgument: 0
           m_CallState: 2
   - eventID: 3
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1549797483}
+          m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
+          m_MethodName: StopCrouch
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:
@@ -25266,11 +25282,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: m_Size.x
-      value: 11
+      value: 0.7333333
       objectReference: {fileID: 0}
     - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: m_Size.y
-      value: 1.3
+      value: 0.25
       objectReference: {fileID: 0}
     - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: m_Offset.x
@@ -25278,11 +25294,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: m_Offset.y
-      value: 0
+      value: -0.08125
       objectReference: {fileID: 0}
     - target: {fileID: 4652355113061793693, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: m_AutoTiling
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6951717278361265577, guid: e86ef111f9adab243bfdb79394b3911e, type: 3}
       propertyPath: ColorModule.gradient.maxGradient.atime1
@@ -39920,6 +39936,22 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+  - eventID: 1
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1549797483}
+          m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
+          m_MethodName: StopCrouch
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1620228792
 GameObject:
   m_ObjectHideFlags: 0
@@ -51828,18 +51860,6 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1549797483}
-        m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
-        m_MethodName: Crouch
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 1620228794}
         m_TargetAssemblyTypeName: SubtitleController, Assembly-CSharp
         m_MethodName: ShowSubtitle
@@ -51933,6 +51953,22 @@ MonoBehaviour:
             m_BoolArgument: 0
           m_CallState: 2
   - eventID: 3
+    callback:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1549797483}
+          m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
+          m_MethodName: StopCrouch
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  - eventID: 1
     callback:
       m_PersistentCalls:
         m_Calls:

@@ -57,6 +57,14 @@ public class PlayerController : MonoBehaviour
 
     private bool crouchControlledByGesture = false;
 
+    private bool CanAcceptInput()
+    {
+        if (!PauseMenuController.GameStarted)
+            return false;
+
+        return GameManager.Instance == null || GameManager.Instance.CanControlPlayer;
+    }
+
     // Deactivates crouching through an upward swipe.
     public void StandUpFromGesture()
     {
@@ -67,9 +75,13 @@ public class PlayerController : MonoBehaviour
     // Activates crouching through a swipe gesture.
     public void CrouchFromGesture()
     {
+        if (!CanAcceptInput())
+            return;
+
         crouchControlledByGesture = true;
         SetCrouching(true);
     }
+
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -160,13 +172,24 @@ public class PlayerController : MonoBehaviour
                 Jump();
         }
 
-        // Read keyboard crouch input only when other controls are inactive.
-        if (!crouchControlledByHUD && !crouchControlledByGesture)
+        // Sync HUD crouch state directly with active pointer/touch press (mirrors DownArrow hold behavior).
+        if (crouchControlledByHUD)
         {
-            SetCrouching(Input.GetKey(KeyCode.DownArrow));
+            bool pointerStillHeld = Input.GetMouseButton(0) || Input.touchCount > 0;
+            if (!pointerStillHeld)
+            {
+                crouchControlledByHUD = false;
+            }
         }
 
-        // Update movement and crouching animation parameters.
+        // Evaluate final crouch state across keyboard, HUD, and gesture inputs.
+        bool shouldCrouch = crouchControlledByHUD
+            || crouchControlledByGesture
+            || Input.GetKey(KeyCode.DownArrow);
+
+        SetCrouching(shouldCrouch);
+
+        // Update movement and crouching animation parameters every frame.
         if (animator != null)
         {
             animator.SetFloat("Speed", Mathf.Abs(moveInput));
@@ -179,7 +202,6 @@ public class PlayerController : MonoBehaviour
             spriteRenderer.flipX = moveInput < 0;
         }
     }
-
 
     private void FixedUpdate()
     {
@@ -209,7 +231,8 @@ public class PlayerController : MonoBehaviour
     // HUD movement controls.
     public void MoveRight()
     {
-        Debug.Log("MoveRight() was called.");
+        if (!CanAcceptInput())
+            return;
 
         usingHUD = true;
         moveInput = 1f;
@@ -217,7 +240,8 @@ public class PlayerController : MonoBehaviour
 
     public void MoveLeft()
     {
-        Debug.Log("MoveLeft() was called.");
+        if (!CanAcceptInput())
+            return;
 
         usingHUD = true;
         moveInput = -1f;
@@ -232,6 +256,14 @@ public class PlayerController : MonoBehaviour
     // Applies the jump force while preserving horizontal velocity.
     public void Jump()
     {
+        if (!CanAcceptInput())
+            return;
+
+        // Clear any held crouch input so jumping immediately stands the character up.
+        crouchControlledByHUD = false;
+        crouchControlledByGesture = false;
+        SetCrouching(false);
+
         bool canUseGroundJump = isGrounded || coyoteTimer > 0f;
 
         if (canUseGroundJump)
@@ -264,9 +296,15 @@ public class PlayerController : MonoBehaviour
         }
     }
 
-    // Activates crouching when the HUD button is pressed.
+    // Activates crouching only while the pointer/touch is actively held down.
     public void Crouch()
     {
+        if (!CanAcceptInput())
+            return;
+
+        if (!Input.GetMouseButton(0) && Input.touchCount == 0)
+            return;
+
         crouchControlledByHUD = true;
         SetCrouching(true);
     }
@@ -303,6 +341,9 @@ public class PlayerController : MonoBehaviour
     // Handles collectible objects within the player's pickup range.
     public void Pickup()
     {
+        if (!CanAcceptInput())
+            return;
+
         bool collectedSomething = false;
 
         if (TrashPickup.nearbyTrash != null)
@@ -371,6 +412,8 @@ public class PlayerController : MonoBehaviour
     public void FreezePlayer()
     {
         moveInput = 0f;
+        jumpCount = 0;
+        coyoteTimer = 0f;
         isCrouching = false;
         crouchControlledByHUD = false;
         crouchControlledByGesture = false;
@@ -386,6 +429,8 @@ public class PlayerController : MonoBehaviour
 
         if (animator != null)
         {
+            animator.ResetTrigger("Jump");
+            animator.ResetTrigger("Grab");
             animator.SetFloat("Speed", 0f);
             animator.SetBool("IsCrouching", false);
         }
@@ -425,6 +470,34 @@ public class PlayerController : MonoBehaviour
         {
             animator.SetFloat("Speed", 0f);
             animator.SetBool("IsCrouching", false);
+        }
+    }
+
+    private void OnDisable()
+    {
+        ClearHeldInputs();
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus)
+        {
+            ClearHeldInputs();
+        }
+    }
+
+    // Resets held HUD/gesture inputs when focus is lost or the player is disabled.
+    private void ClearHeldInputs()
+    {
+        moveInput = 0f;
+        usingHUD = false;
+        crouchControlledByHUD = false;
+        crouchControlledByGesture = false;
+        SetCrouching(false);
+
+        if (animator != null)
+        {
+            animator.SetFloat("Speed", 0f);
         }
     }
 }
