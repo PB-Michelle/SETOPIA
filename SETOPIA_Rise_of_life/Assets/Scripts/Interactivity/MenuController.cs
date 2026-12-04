@@ -47,7 +47,6 @@ public class PauseMenuController : MonoBehaviour
         restartIntoGameplay = false;
     }
 
-
     private void Start()
     {
         audioSource = GetComponent<AudioSource>();
@@ -65,20 +64,12 @@ public class PauseMenuController : MonoBehaviour
 
         GameStarted = shouldStartGameplay;
 
-        Debug.Log("PAUSE MENU: Start ejecutado.");
-
         if (GameManager.Instance != null)
         {
-            Debug.Log("PAUSE MENU: GameManager encontrado.");
             GameManager.Instance.Initialize(GameStarted);
         }
-        else
-        {
-            Debug.LogError("PAUSE MENU: GameManager.Instance es NULL.");
-        }
 
-        // Start gameplay normally after a restart
-        // Otherwise, initialize the main menu
+        // Start gameplay normally after a restart; otherwise initialize the main menu
         Time.timeScale = shouldStartGameplay ? 1f : 0f;
 
         if (pollutedEnvironmentAudio != null)
@@ -131,7 +122,6 @@ public class PauseMenuController : MonoBehaviour
         }
     }
 
-
     // BACKGROUND
     private void UpdateMainMenuBackground()
     {
@@ -169,12 +159,9 @@ public class PauseMenuController : MonoBehaviour
         if (startNewGameAfterVictory)
         {
             startNewGameAfterVictory = false;
-
             RestartGame();
             return;
         }
-
-        Debug.Log("PAUSE MENU: StartGame ejecutado.");
 
         GameStarted = true;
         Time.timeScale = 1f;
@@ -214,27 +201,10 @@ public class PauseMenuController : MonoBehaviour
         }
     }
 
-    // MAIN MENU
+    // MAIN MENU (Bug 3 Fix: reloads the scene cleanly into the Main Menu state)
     public void OpenMainMenu()
     {
-        PlayOpenSound();
-
-        if (pauseMenu != null)
-        {
-            pauseMenu.SetActive(false);
-        }
-
-        if (settingsMenu != null)
-        {
-            settingsMenu.SetActive(false);
-        }
-
-        if (mainMenu != null)
-        {
-            mainMenu.SetActive(true);
-        }
-
-        UpdateMainMenuBackground();
+        ReloadToMainMenu();
     }
 
     public void CloseMainMenu()
@@ -250,13 +220,15 @@ public class PauseMenuController : MonoBehaviour
         }
     }
 
-    // QUIT GAME
+    // QUIT GAME (Bug 4 Fix: redirects cleanly to Main Menu on WebGL instead of freezing)
     public void QuitGame()
     {
         #if UNITY_EDITOR
-                UnityEditor.EditorApplication.isPlaying = false;
+            UnityEditor.EditorApplication.isPlaying = false;
+        #elif UNITY_WEBGL
+            ReloadToMainMenu();
         #else
-                Application.Quit();
+            Application.Quit();
         #endif
     }
 
@@ -330,14 +302,12 @@ public class PauseMenuController : MonoBehaviour
         if (!GameStarted)
             return;
 
-        // Pause gameplay only if the game is currently playing.
         if (GameManager.Instance != null &&
             GameManager.Instance.CurrentState == GameState.Playing)
         {
             GameManager.Instance.PauseGame();
         }
 
-        // Stop any movement input that was active before pausing.
         PlayerController player = FindFirstObjectByType<PlayerController>();
 
         if (player != null)
@@ -345,7 +315,6 @@ public class PauseMenuController : MonoBehaviour
             player.ResetMovementInput();
         }
 
-        // Freeze gameplay while keeping audio active.
         Time.timeScale = 0f;
 
         PlayOpenSound();
@@ -359,6 +328,18 @@ public class PauseMenuController : MonoBehaviour
 
     public void ClosePauseMenu()
     {
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+
+        if (player != null)
+        {
+            player.ResetMovementInput();
+        }
+
+        if (UnityEngine.EventSystems.EventSystem.current != null)
+        {
+            UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
+        }
+
         // Resume only if the game was paused normally.
         if (GameManager.Instance != null &&
             GameManager.Instance.CurrentState == GameState.Paused)
@@ -381,16 +362,13 @@ public class PauseMenuController : MonoBehaviour
         if (isRestarting)
             return;
 
-        // Get the currently active scene.
         Scene currentScene = SceneManager.GetActiveScene();
 
         if (!currentScene.IsValid() || currentScene.buildIndex < 0)
         {
             Debug.LogError(
-                "Restart failed: The current scene is not included " +
-                "in the active Build Profile."
+                "Restart failed: The current scene is not included in the active Build Profile."
             );
-
             return;
         }
 
@@ -401,73 +379,66 @@ public class PauseMenuController : MonoBehaviour
         PurificationTrigger.ResetForNewGame();
         PurifierPickup.ResetForNewGame();
 
-        // Tell the next scene initialization to start gameplay.
+        // Tell the next scene initialization to start gameplay immediately.
         startNewGameAfterVictory = false;
         restartIntoGameplay = true;
-
         GameStarted = true;
 
-        // Make sure the game is not paused during the reload.
         Time.timeScale = 1f;
-
-        Debug.Log("Restarting level: " + currentScene.name);
-
-        // Reload the current level.
         SceneManager.LoadScene(currentScene.buildIndex);
     }
 
     public void ReturnToMainMenuAfterVictory()
     {
-        startNewGameAfterVictory = true;
+        ReloadToMainMenu();
+    }
 
-        // Return to the initial menu state.
-        GameStarted = false;
-        Time.timeScale = 0f;
+    // Shared clean reload into Main Menu with MainMenuBackground active
+    private void ReloadToMainMenu()
+    {
+        if (isRestarting)
+            return;
 
-        if (GameManager.Instance != null)
+        Scene currentScene = SceneManager.GetActiveScene();
+
+        if (!currentScene.IsValid() || currentScene.buildIndex < 0)
         {
-            GameManager.Instance.ReturnToMainMenu();
+            Debug.LogError(
+                "Reload to Main Menu failed: The current scene is not included in the active Build Profile."
+            );
+            return;
         }
 
-        // Hide other menus.
-        if (pauseMenu != null)
-            pauseMenu.SetActive(false);
+        isRestarting = true;
 
-        if (settingsMenu != null)
-            settingsMenu.SetActive(false);
+        // Reset all collectible counters and static states.
+        TrashPickup.ResetForNewGame();
+        PurificationTrigger.ResetForNewGame();
+        PurifierPickup.ResetForNewGame();
 
-        // Show the main menu.
-        if (mainMenu != null)
-            mainMenu.SetActive(true);
+        // Tell Start() to initialize on the Main Menu instead of auto-starting gameplay.
+        startNewGameAfterVictory = false;
+        restartIntoGameplay = false;
+        GameStarted = false;
 
-        // Restore main menu audio.
-        if (pollutedEnvironmentAudio != null)
-            pollutedEnvironmentAudio.Stop();
-
-        if (menuMusic != null && !menuMusic.isPlaying)
-            menuMusic.Play();
-
-        // Restore the main menu background.
-        UpdateMainMenuBackground();
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(currentScene.buildIndex);
     }
 
     public void OpenPauseMenuAfterResult()
     {
-        // Disable Close and Resume buttons.
         if (closeButton != null)
             closeButton.interactable = false;
 
         if (resumeButton != null)
             resumeButton.interactable = false;
 
-        // Show visual disabled overlays.
         if (closeDisabledOverlay != null)
             closeDisabledOverlay.SetActive(true);
 
         if (resumeDisabledOverlay != null)
             resumeDisabledOverlay.SetActive(true);
 
-        // Open the existing pause menu.
         OpenPauseMenu();
     }
 }

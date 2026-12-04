@@ -157,35 +157,42 @@ public class PlayerController : MonoBehaviour
             coyoteTimer -= Time.deltaTime;
         }
 
-        // Read keyboard movement only when HUD controls are inactive.
+        // Sync HUD horizontal movement with active pointer/touch press.
+        if (usingHUD && !Input.GetMouseButton(0) && Input.touchCount == 0)
+        {
+            usingHUD = false;
+            moveInput = 0f;
+        }
+
+        // Read keyboard movement and pickup only when HUD controls are inactive.
         if (!usingHUD)
         {
             moveInput = 0f;
 
-            if (Input.GetKey(KeyCode.RightArrow))
+            if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
                 moveInput = 1f;
 
-            if (Input.GetKey(KeyCode.LeftArrow))
+            if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
                 moveInput = -1f;
 
-            if (Input.GetKeyDown(KeyCode.UpArrow))
+            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.Space))
                 Jump();
+
+            if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Return))
+                Pickup();
         }
 
-        // Sync HUD crouch state directly with active pointer/touch press (mirrors DownArrow hold behavior).
-        if (crouchControlledByHUD)
+        // Sync HUD crouch state directly with active pointer/touch press.
+        if (crouchControlledByHUD && !Input.GetMouseButton(0) && Input.touchCount == 0)
         {
-            bool pointerStillHeld = Input.GetMouseButton(0) || Input.touchCount > 0;
-            if (!pointerStillHeld)
-            {
-                crouchControlledByHUD = false;
-            }
+            crouchControlledByHUD = false;
         }
 
         // Evaluate final crouch state across keyboard, HUD, and gesture inputs.
         bool shouldCrouch = crouchControlledByHUD
             || crouchControlledByGesture
-            || Input.GetKey(KeyCode.DownArrow);
+            || Input.GetKey(KeyCode.DownArrow)
+            || Input.GetKey(KeyCode.S);
 
         SetCrouching(shouldCrouch);
 
@@ -228,10 +235,13 @@ public class PlayerController : MonoBehaviour
         moveSpeed = speed;
     }
 
-    // HUD movement controls.
+// HUD movement controls.
     public void MoveRight()
     {
         if (!CanAcceptInput())
+            return;
+
+        if (!Input.GetMouseButton(0) && Input.touchCount == 0)
             return;
 
         usingHUD = true;
@@ -241,6 +251,9 @@ public class PlayerController : MonoBehaviour
     public void MoveLeft()
     {
         if (!CanAcceptInput())
+            return;
+
+        if (!Input.GetMouseButton(0) && Input.touchCount == 0)
             return;
 
         usingHUD = true;
@@ -450,27 +463,8 @@ public class PlayerController : MonoBehaviour
     {
         moveInput = 0f;
         usingHUD = false;
-
         crouchControlledByHUD = false;
         crouchControlledByGesture = false;
-
-        isCrouching = false;
-
-        if (rb != null)
-        {
-            rb.linearVelocity = new Vector2(
-                0f,
-                rb.linearVelocity.y
-            );
-        }
-
-        ApplyCrouchCollider(false);
-
-        if (animator != null)
-        {
-            animator.SetFloat("Speed", 0f);
-            animator.SetBool("IsCrouching", false);
-        }
     }
 
     private void OnDisable()
