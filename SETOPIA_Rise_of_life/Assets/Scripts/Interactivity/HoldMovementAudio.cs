@@ -7,10 +7,10 @@ public class HoldMovementAudio : MonoBehaviour, IPointerDownHandler, IPointerUpH
     [Header("Audio Settings")]
     [SerializeField] private AudioSource audioSource;
 
-    //Start audio playback when the pointer is pressed.
+    // Start audio playback when the pointer is pressed.
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (!audioSource.isPlaying)
+        if (audioSource != null && !audioSource.isPlaying)
         {
             audioSource.Play();
         }
