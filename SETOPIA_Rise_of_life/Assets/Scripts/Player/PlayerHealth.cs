@@ -149,6 +149,11 @@ public class PlayerHealth : MonoBehaviour
 
         isDead = true;
 
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.HideHUD();
+        }
+
         // Stop all player movement and physics before triggering defeat state.
         if (playerController != null)
         {
