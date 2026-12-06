@@ -25,6 +25,9 @@ public class GameManager : MonoBehaviour
     [Header("Checkpoint Settings")]
     [SerializeField] private Transform initialCheckpoint;
 
+    [Header("UI References")]
+    [SerializeField] private GameObject hudRoot;
+
     public Vector3 CurrentCheckpointPosition { get; private set; }
     public bool HasCheckpoint { get; private set; }
 
@@ -53,6 +56,11 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("INITIALIZING GAME MANAGER");
 
+        if (hudRoot != null)
+        {
+            hudRoot.SetActive(true);
+        }
+
         if (initialCheckpoint != null)
         {
             CurrentCheckpointPosition = initialCheckpoint.position;
@@ -74,6 +82,11 @@ public class GameManager : MonoBehaviour
 
     public void StartPlaying()
     {
+        if (hudRoot != null)
+        {
+            hudRoot.SetActive(true);
+        }
+
         SetState(GameState.Playing);
     }
 
@@ -131,6 +144,12 @@ public class GameManager : MonoBehaviour
     {
         isTransitioningToEnd = true;
 
+        // Hide touch controls and HUD immediately so the victory animation is unobstructed.
+        if (hudRoot != null)
+        {
+            hudRoot.SetActive(false);
+        }
+
         PlayerController player = FindFirstObjectByType<PlayerController>();
         if (player != null)
         {
@@ -155,7 +174,7 @@ public class GameManager : MonoBehaviour
 
     public void CompleteIncomplete()
     {
-        if (CurrentState != GameState.Playing)
+        if (CurrentState == GameState.Incomplete)
             return;
 
         SetState(GameState.Incomplete);
@@ -163,7 +182,7 @@ public class GameManager : MonoBehaviour
 
     public void CompleteDefeat()
     {
-        if (CurrentState != GameState.Playing)
+        if (CurrentState == GameState.Defeat)
             return;
 
         SetState(GameState.Defeat);
@@ -174,12 +193,26 @@ public class GameManager : MonoBehaviour
         SetState(GameState.MainMenu);
     }
 
-    // Centralizes game state changes.
+    // Centralizes game state changes and HUD visibility.
     private void SetState(GameState newState)
     {
         CurrentState = newState;
 
+        if (hudRoot != null)
+        {
+            bool shouldShowHUD = (newState == GameState.Playing || newState == GameState.Respawning);
+            hudRoot.SetActive(shouldShowHUD);
+        }
+
         Debug.Log("GAME STATE: " + CurrentState);
+    }
+
+    public void HideHUD()
+    {
+        if (hudRoot != null)
+        {
+            hudRoot.SetActive(false);
+        }
     }
 
     // Updates the active checkpoint during gameplay.
